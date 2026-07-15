@@ -1,0 +1,102 @@
+server:
+  port: 8081
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: cloud-disk-backend
+
+  # H2 Database Configuration (MySQL compatibility mode)
+  datasource:
+    url: jdbc:h2:mem:clouddisk;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  # H2 Console
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+
+  # SQL Initialization
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+      encoding: UTF-8
+
+  # File upload configuration
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 100MB
+      max-request-size: 100MB
+      file-size-threshold: 2MB
+
+  # Jackson
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+# MyBatis-Plus Configuration
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.example.disk.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT Configuration
+jwt:
+  secret: cloud-disk-secret-key-2024-very-long-secret-string-for-jwt-token-signing
+  expiration: 86400000  # 24 hours in milliseconds
+  header: Authorization
+  prefix: Bearer
+
+# File Storage Configuration
+file:
+  storage:
+    # Local storage path (simulating MinIO)
+    base-path: ./disk-storage
+    # Chunk storage path
+    chunk-path: ./disk-storage/chunks
+    # Max file size (bytes) - 2GB
+    max-size: 2147483648
+    # Chunk size (bytes) - 5MB
+    chunk-size: 5242880
+
+# Caffeine Cache Configuration
+caffeine:
+  cache:
+    share:
+      maximum-size: 1000
+      expire-after-write: 600000  # 10 minutes in milliseconds
+    user:
+      maximum-size: 500
+      expire-after-write: 3600000  # 1 hour
+    file:
+      maximum-size: 2000
+      expire-after-write: 300000  # 5 minutes
+
+logging:
+  level:
+    com.example.disk: debug
+    org.springframework.web: info

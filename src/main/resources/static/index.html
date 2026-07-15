@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云盘 - Cloud Disk</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 登录/注册页面 -->
+    <div id="auth-page" class="auth-container">
+        <div class="auth-box">
+            <h1 class="auth-title">云盘</h1>
+            <p class="auth-subtitle">安全、便捷的云存储服务</p>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">登录</div>
+                <div class="auth-tab" data-tab="register">注册</div>
+            </div>
+
+            <!-- 登录表单 -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="login-password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">登录</button>
+                <p class="auth-tip">测试账号: user1 / 123456</p>
+            </form>
+
+            <!-- 注册表单 -->
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="register-username" placeholder="3-20个字符" required>
+                </div>
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="register-nickname" placeholder="请输入昵称">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="register-password" placeholder="至少6位" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">注册</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 主页面 -->
+    <div id="main-page" class="main-container hidden">
+        <!-- 顶部导航 -->
+        <header class="top-header">
+            <div class="header-left">
+                <div class="logo">云盘</div>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="搜索文件...">
+                    <button id="search-btn">搜索</button>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" id="new-folder-btn">新建文件夹</button>
+                <button class="btn btn-success" id="upload-btn">上传文件</button>
+                <input type="file" id="file-input" multiple class="hidden">
+                <div class="user-info">
+                    <span id="user-nickname"></span>
+                    <button class="btn btn-text" id="logout-btn">退出</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主体内容 -->
+        <div class="main-content">
+            <!-- 左侧目录树 -->
+            <aside class="sidebar">
+                <div class="sidebar-title">我的网盘</div>
+                <div id="folder-tree" class="folder-tree"></div>
+                <div class="sidebar-section">
+                    <div class="sidebar-title">我的分享</div>
+                    <div id="share-list-sidebar" class="share-list-sidebar"></div>
+                </div>
+            </aside>
+
+            <!-- 右侧文件列表 -->
+            <main class="content">
+                <!-- 面包屑导航 -->
+                <div class="breadcrumb" id="breadcrumb">
+                    <span class="breadcrumb-item" data-id="0">我的网盘</span>
+                </div>
+
+                <!-- 操作栏 -->
+                <div class="action-bar">
+                    <div class="action-left">
+                        <span id="file-count">共 0 个文件</span>
+                    </div>
+                    <div class="action-right">
+                        <select id="view-mode">
+                            <option value="list">列表视图</option>
+                            <option value="grid">网格视图</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 文件列表 -->
+                <div id="file-list" class="file-list list-view"></div>
+
+                <!-- 空状态 -->
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">📁</div>
+                    <p>此文件夹为空</p>
+                    <p class="empty-tip">点击上方按钮上传文件或新建文件夹</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 分享页面 -->
+    <div id="share-page" class="share-container hidden">
+        <div class="share-box">
+            <div id="share-detail"></div>
+            <div id="share-password-form" class="hidden">
+                <h3>请输入分享密码</h3>
+                <input type="password" id="share-password-input" placeholder="请输入提取码">
+                <button class="btn btn-primary" id="share-password-submit">确定</button>
+            </div>
+            <div id="share-file-info" class="hidden"></div>
+        </div>
+    </div>
+
+    <!-- 新建文件夹弹窗 -->
+    <div id="new-folder-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>新建文件夹</h3>
+            <input type="text" id="new-folder-name" placeholder="请输入文件夹名称">
+            <div class="modal-actions">
+                <button class="btn btn-default" onclick="closeModal('new-folder-modal')">取消</button>
+                <button class="btn btn-primary" id="create-folder-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重命名弹窗 -->
+    <div id="rename-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>重命名</h3>
+            <input type="text" id="rename-input" placeholder="请输入新名称">
+            <div class="modal-actions">
+                <button class="btn btn-default" onclick="closeModal('rename-modal')">取消</button>
+                <button class="btn btn-primary" id="rename-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移动文件弹窗 -->
+    <div id="move-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>移动到</h3>
+            <div id="move-folder-tree" class="folder-tree"></div>
+            <div class="modal-actions">
+                <button class="btn btn-default" onclick="closeModal('move-modal')">取消</button>
+                <button class="btn btn-primary" id="move-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分享弹窗 -->
+    <div id="share-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>创建分享</h3>
+            <div class="form-group">
+                <label>分享类型</label>
+                <select id="share-type">
+                    <option value="PUBLIC">公开分享</option>
+                    <option value="PRIVATE">私密分享</option>
+                </select>
+            </div>
+            <div class="form-group" id="share-password-group" style="display:none;">
+                <label>分享密码</label>
+                <input type="text" id="share-password" placeholder="设置提取码（至少4位）">
+            </div>
+            <div class="form-group">
+                <label>有效期</label>
+                <select id="share-expire">
+                    <option value="">永久有效</option>
+                    <option value="1">1天</option>
+                    <option value="7">7天</option>
+                    <option value="30">30天</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-default" onclick="closeModal('share-modal')">取消</button>
+                <button class="btn btn-primary" id="create-share-confirm">创建分享</button>
+            </div>
+            <div id="share-result" class="share-result hidden">
+                <p>分享链接已创建：</p>
+                <div class="share-link-box">
+                    <input type="text" id="share-link" readonly>
+                    <button class="btn btn-default" onclick="copyShareLink()">复制</button>
+                </div>
+                <p id="share-code-display"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 上传进度弹窗 -->
+    <div id="upload-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>上传文件</h3>
+            <div id="upload-list"></div>
+            <div class="modal-actions">
+                <button class="btn btn-default" onclick="closeModal('upload-modal')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/file.js"></script>
+    <script src="js/share.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
